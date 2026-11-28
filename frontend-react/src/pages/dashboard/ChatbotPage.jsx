@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Send, Bot, User, Sparkles, RefreshCw, Loader2 } from 'lucide-react'
+import { Send, Bot, User, Sparkles, RefreshCw, Loader2, ArrowLeft } from 'lucide-react'
 import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -10,6 +10,7 @@ export default function ChatbotPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [quickQuestions, setQuickQuestions] = useState([])
+  const [showBackButton, setShowBackButton] = useState(false)
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
@@ -75,6 +76,13 @@ export default function ChatbotPage() {
           suggestions: response.data.suggestions || []
         }
         setMessages(prev => [...prev, botMessage])
+        
+        // Show back button for non-greeting/non-menu messages
+        if (response.data.show_back !== undefined) {
+          setShowBackButton(response.data.show_back)
+        } else {
+          setShowBackButton(messages.length > 1)
+        }
       }
     } catch (error) {
       console.error('Error sending message:', error)
@@ -94,7 +102,18 @@ export default function ChatbotPage() {
   }
 
   const handleSuggestionClick = (suggestion) => {
-    sendMessage(suggestion)
+    // Check if it's a back button click
+    if (suggestion.includes('Back') || suggestion.includes('↩️')) {
+      sendMessage('back')
+      setShowBackButton(false)
+    } else {
+      sendMessage(suggestion)
+    }
+  }
+
+  const handleBackToMenu = () => {
+    sendMessage('back')
+    setShowBackButton(false)
   }
 
   const clearChat = () => {
@@ -103,6 +122,7 @@ export default function ChatbotPage() {
       content: 'Chat cleared! How can I help you?',
       timestamp: new Date().toISOString()
     }])
+    setShowBackButton(false)
   }
 
   return (
@@ -110,6 +130,16 @@ export default function ChatbotPage() {
       {/* Header */}
       <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-4 sm:p-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
+          {showBackButton && (
+            <button
+              onClick={handleBackToMenu}
+              className="p-2 hover:bg-white/10 rounded-lg transition"
+              aria-label="Back to main menu"
+              title="Back to Main Menu"
+            >
+              <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+          )}
           <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/20 flex items-center justify-center">
             <Bot className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>

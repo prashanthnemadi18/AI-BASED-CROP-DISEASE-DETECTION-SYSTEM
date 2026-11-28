@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MessageCircle, X, Send, Bot, User, Sparkles, Loader2, Minimize2, Maximize2 } from 'lucide-react'
+import { MessageCircle, X, Send, Bot, User, Sparkles, Loader2, Minimize2, Maximize2, ArrowLeft } from 'lucide-react'
 import axios from 'axios'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
@@ -13,6 +13,7 @@ export default function FloatingChatbot() {
   const [loading, setLoading] = useState(false)
   const [quickQuestions, setQuickQuestions] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
+  const [showBackButton, setShowBackButton] = useState(false)
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
@@ -90,6 +91,14 @@ export default function FloatingChatbot() {
         }
         setMessages(prev => [...prev, botMessage])
         
+        // Show back button for non-greeting/non-menu messages
+        if (response.data.show_back !== undefined) {
+          setShowBackButton(response.data.show_back)
+        } else {
+          // Default: show back button after first few messages
+          setShowBackButton(messages.length > 1)
+        }
+        
         // Increment unread count if chatbot is minimized or closed
         if (!isOpen || isMinimized) {
           setUnreadCount(prev => prev + 1)
@@ -113,7 +122,18 @@ export default function FloatingChatbot() {
   }
 
   const handleSuggestionClick = (suggestion) => {
-    sendMessage(suggestion)
+    // Check if it's a back button click
+    if (suggestion.includes('Back') || suggestion.includes('↩️')) {
+      sendMessage('back')
+      setShowBackButton(false)
+    } else {
+      sendMessage(suggestion)
+    }
+  }
+
+  const handleBackToMenu = () => {
+    sendMessage('back')
+    setShowBackButton(false)
   }
 
   const toggleChatbot = () => {
@@ -182,6 +202,16 @@ export default function FloatingChatbot() {
             {/* Header */}
             <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
+                {showBackButton && !isMinimized && (
+                  <button
+                    onClick={handleBackToMenu}
+                    className="p-2 hover:bg-white/10 rounded-lg transition"
+                    aria-label="Back to main menu"
+                    title="Back to Main Menu"
+                  >
+                    <ArrowLeft className="w-5 h-5" />
+                  </button>
+                )}
                 <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
                   <Bot className="w-5 h-5" />
                 </div>

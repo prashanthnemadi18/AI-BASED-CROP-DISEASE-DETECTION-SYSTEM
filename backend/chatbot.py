@@ -222,8 +222,12 @@ class FarmingChatbot:
             "timestamp": datetime.now().isoformat()
         })
         
+        # Check for back/menu command
+        if self._is_back_command(user_message):
+            response = self._get_main_menu()
+        
         # Check for greetings
-        if self._is_greeting(user_message):
+        elif self._is_greeting(user_message):
             response = self._get_greeting_response()
         
         # Check FAQ
@@ -256,6 +260,25 @@ class FarmingChatbot:
         greetings = ["hello", "hi", "hey", "good morning", "good afternoon", "good evening", "namaste"]
         return any(greet in message for greet in greetings)
     
+    def _is_back_command(self, message: str) -> bool:
+        """Check if user wants to go back to main menu"""
+        back_commands = ["back", "main menu", "menu", "home", "start over", "go back", "return"]
+        return any(cmd in message for cmd in back_commands)
+    
+    def _get_main_menu(self) -> Dict:
+        """Return main menu options"""
+        return {
+            "answer": "🏠 **Main Menu**\n\nWhat would you like help with?\n\n🔐 **Account Help** - Login, registration, password help\n🌱 **Crop Diseases** - Information about diseases\n💊 **Treatment Advice** - How to treat diseases\n🚜 **Farming Tips** - Watering, fertilization, pests\n📸 **System Guide** - How to use disease detection\n\nJust ask me anything!",
+            "suggestions": [
+                "How do I login?",
+                "What diseases can you detect?",
+                "How to treat tomato blight?",
+                "Farming tips"
+            ],
+            "type": "main_menu",
+            "show_back": False
+        }
+    
     def _get_greeting_response(self) -> Dict:
         """Return friendly greeting"""
         return {
@@ -266,7 +289,8 @@ class FarmingChatbot:
                 "What crops can you detect?",
                 "How to use disease detection?"
             ],
-            "type": "greeting"
+            "type": "greeting",
+            "show_back": False
         }
     
     def _check_faq(self, message: str) -> Optional[Dict]:
@@ -278,9 +302,11 @@ class FarmingChatbot:
                     "suggestions": [
                         "Tell me more about disease detection",
                         "How to upload images?",
-                        "What should I do if disease detected?"
+                        "What should I do if disease detected?",
+                        "↩️ Back to Main Menu"
                     ],
-                    "type": "faq"
+                    "type": "faq",
+                    "show_back": True
                 }
         return None
     
@@ -348,9 +374,10 @@ class FarmingChatbot:
                 
                 return {
                     "answer": answer,
-                    "suggestions": suggestions,
+                    "suggestions": suggestions + ["↩️ Back to Main Menu"],
                     "type": "disease_info",
-                    "disease": disease_key
+                    "disease": disease_key,
+                    "show_back": True
                 }
         
         return None
@@ -371,9 +398,10 @@ class FarmingChatbot:
                 
                 return {
                     "answer": answer,
-                    "suggestions": suggestions,
+                    "suggestions": suggestions + ["↩️ Back to Main Menu"],
                     "type": "farming_advice",
-                    "topic": advice_key
+                    "topic": advice_key,
+                    "show_back": True
                 }
         
         return None
@@ -401,7 +429,8 @@ class FarmingChatbot:
         return {
             "answer": answer,
             "suggestions": suggestions[:4],  # Show only 4 suggestions
-            "type": "default"
+            "type": "default",
+            "show_back": False
         }
     
     def get_conversation_history(self) -> List[Dict]:
