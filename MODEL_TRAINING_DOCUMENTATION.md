@@ -8,7 +8,7 @@
 **Purpose:** Automated detection and classification of plant diseases
 
 ---
-
+   
 ## 📊 1. Dataset Information
 
 ### Dataset Used
